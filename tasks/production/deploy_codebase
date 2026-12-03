@@ -30,7 +30,7 @@ ssh -p $SSH_PORT "$SSH_USER@$SSH_HOST" << EOF
     if [ ! -f .env ]; then
         cp env .env
         echo "Fichier .env créé à partir du modèle."
-        echo "app.baseURL = 'https://obiwan.univ-brest.fr/~e22506340/'" >> .env
+        echo "app.baseURL = 'https://nuit-info.univ-brest.fr/~team5/'" >> .env
         sed -i "s|database.default.hostname =.*|database.default.hostname = localhost|" .env
     fi
     cd ~/public_html
