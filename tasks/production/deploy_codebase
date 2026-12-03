@@ -1,10 +1,10 @@
 #!/bin/bash
 
-SSH_USER="e22506340"
-SSH_HOST="obiwan-2026.univ-brest.fr"
+SSH_USER="team5"
+SSH_HOST="nuit-info-int.univ-brest.fr"
 SSH_PORT="22"
 
-VERSION='V2.1'
+VERSION='V1.0'
 REMOTE_DIR="public_html/$VERSION/ci"
 LOCAL_DIR="ci/"
 
