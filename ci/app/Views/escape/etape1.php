@@ -181,10 +181,12 @@
       💡 Indice : Appuyez sur <strong>Ctrl + A</strong> pour révéler le texte caché sur le fond noir.
     </div>
 
-    <div id="victoire-panel">
+   <div id="victoire-panel">
       <h2 style="color: var(--gold); margin-bottom: 8px;">🔓 Souvenir restauré !</h2>
       <p>La clé d'accès aux archives de 2046 a été validée.</p>
-      <a href="<?= base_url('/') ?>" class="btn-retour">← Retourner au Musée Qriosity</a>
+      <a href="<?= base_url('index.php/escape/etape2') ?>" class="btn-retour" style="background: var(--gold); color: #04030f;">
+        Passer à l'Énigme 2 →
+      </a>
     </div>
   </main>
 

@@ -192,14 +192,11 @@
       💡 Indice : Les requêtes <code>GET</code> sont de simples visiteurs, et le code <code>401</code> est une tentative bloquée. Cherchez la ligne <code>POST /vault/override</code> avec le statut <code>200 BYPASS_AUTH</code> et recopiez son adresse IP.
     </div>
 
-    <div id="victoire-panel">
-  <h2 style="color: var(--gold); margin-bottom: 8px;">🔓 Intrusion neutralisée !</h2>
-  <p>Troisième verrou levé. Accédez maintenant au sceau final du fondateur.</p>
-  <a href="#" onclick="window.location.href = window.location.href.split('?')[0].replace(/\/etape3\/?$/, '') + '/etape4'; return false;" class="btn-retour" style="background: var(--gold); color: #04030f;">
-    Passer à l'Énigme 4 (Sceau Final) →
-  </a>
+<div id="victoire-panel">
+  <h2 style="color: var(--gold); margin-bottom: 8px;">🏆 Protocole Qriosity terminé !</h2>
+  <p>L'attaquant est banni et les 3 anneaux de sécurité du Musée Qriosity sont verrouillés.</p>
+  <a href="<?= base_url('/') ?>" class="btn-retour">← Retourner au Musée Qriosity</a>
 </div>
-
   </main>
 
   <script type="importmap">
