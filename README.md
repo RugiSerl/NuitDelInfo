@@ -34,7 +34,7 @@ Pour avoir le site disponible sur le serveur obiwan, on copie tout le code dans 
 ./tasks/production/deploy_codebase
 ```
 
-Le `.env` distant est configuré en environnement `production` avec `app.baseURL` et `database.default.hostname = localhost`.
+Le `.env` distant est configuré en environnement `development` avec `app.baseURL` et `database.default.hostname = localhost`.
 
 ### Guide d'utilisation avec l'image docker pour faire tourner le serveur en local
 

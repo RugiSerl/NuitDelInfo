@@ -2,8 +2,10 @@
 
 use CodeIgniter\Router\RouteCollection;
 use App\Controllers\Escape;
+use App\Controllers\Home;
 
 /** @var RouteCollection $routes */
+$routes->get('/', [Home::class, 'index']);
 
 $routes->get('escape', [Escape::class, 'index']);
 $routes->post('escape/verifier', [Escape::class, 'verifier']);

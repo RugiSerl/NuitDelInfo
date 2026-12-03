@@ -6,6 +6,6 @@ class Home extends BaseController
 {
     public function index()
     {
-        return redirect()->to(site_url('escape'));
+        return view('affichage_accueil');
     }
 }

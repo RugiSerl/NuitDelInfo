@@ -26,7 +26,7 @@ set -e
 
 cd "$REMOTE_DIR"
 mkdir -p writable/cache writable/logs writable/session writable/uploads
-chmod -R 777 writable
+chmod -R 777 writable 2>/dev/null || true
 
 if [ ! -f .env ]; then
     cp env .env
@@ -34,9 +34,9 @@ if [ ! -f .env ]; then
 fi
 
 if grep -q '^CI_ENVIRONMENT' .env; then
-    sed -i "s|^CI_ENVIRONMENT.*|CI_ENVIRONMENT = production|" .env
+    sed -i "s|^CI_ENVIRONMENT.*|CI_ENVIRONMENT = development|" .env
 else
-    echo "CI_ENVIRONMENT = production" >> .env
+    echo "CI_ENVIRONMENT = development" >> .env
 fi
 
 if grep -q '^database.default.hostname' .env; then
