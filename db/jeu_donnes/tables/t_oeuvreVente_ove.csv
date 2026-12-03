@@ -1,0 +1,61 @@
+ove_id,exp_id,ove_prix,ove_intitule,ove_date,ove_description
+1,1,1.29,Snake Eyes,2014-11-03,Single emblématique de liquid drum and bass sorti chez Monstercat.
+2,1,0.99,Words,2016-12-07,Morceau liquid DnB planant avec des vocaux mélodiques.
+3,1,1.29,Outbreak,2018-09-14,Titre Drum and Bass dynamique et énergique.
+4,2,1.49,Through the Fire and Flames,2006-04-03,Titre phare de power metal speed réputé pour ses solos de guitare extrêmement rapides.
+5,2,1.29,Cry Thunder,2012-04-11,Hymne power metal épique et mélodique tiré de l'album The Power Within.
+6,2,1.49,Heroes of Our Time,2008-08-25,Single rapide et technique nommé aux Grammy Awards.
+7,3,1.29,Scream,2020-02-18,Morceau combinant des éléments de rock alternatif et de pop/metal énergique.
+8,3,1.29,BOCA,2020-08-17,"Titre énergique fusionnant moombahton, rock et pop sud-coréenne."
+9,3,1.19,Chase Me,2017-01-13,Premier single marquant le début du style rock/metal du groupe.
+10,4,1.99,Light It Up,2017-08-11,Piste J-core extrêmement rapide et complexe figurant sur l'album INSECTION.
+11,4,1.49,GHOST,2018-12-30,Piste de musique électronique ultra-rapide aux sonorités hardcore et electro.
+12,4,1.79,Crystallized,2015-12-31,Morceau phare de speedcore et EDM virtuose très prisé dans les jeux de rythme.
+13,5,0.99,Doctor Whom,2018-07-20,Titre emo/pop-punk énergique et percutant tiré de l'EP Quiet Hours.
+14,5,1.29,24 Hr Drive-Thru,2019-11-15,Morceau de midwest emo rapide avec des riffs de guitare très techniques.
+15,5,1.19,Blank Space,2021-04-30,Titre efficace mélangeant pop-punk moderne et refrains accrocheurs.
+16,6,1.49,FREEDOM DiVE,2008-12-31,Morceau culte de musique électronique et d'artcore très populaire dans les jeux de rythme.
+17,6,1.29,Halcyon,2012-08-11,Piste d'artcore symphonique et rapide mêlant piano et rythmes drumstep/hardcore.
+18,6,1.39,Blue Zenith,2014-12-29,Composition complexe et rapide de piano-hardcore très célèbre.
+19,7,1.20,SHARPNELNET,2001-08-10,Piste pionnière du genre J-core/gabber rapide issue des premières productions de l'artiste.
+20,7,1.49,Static Convergence,2005-12-30,Morceau gabber et speedcore aux sonorités industrielles intenses.
+21,7,0.99,Marunouchi Survival,2003-12-12,Titre frénétique représentatif de la vague J-core underground des années 2000.
+22,8,1.29,Paranoid Android,2003-05-26,Chef-d'œuvre de rock alternatif progressif structuré en plusieurs sections distinctes.
+23,8,1.29,Karma Police,1997-08-25,Classique de rock alternatif centré sur le piano et une mélodie mélancolique.
+24,8,1.49,There There,2003-05-26,Titre aux percussions puissantes et à la montée en tension progressive.
+25,9,1.49,Nightmare,2010-05-18,Single de heavy metal très populaire porté par des riffs puissants et un refrain accrocheur.
+26,9,1.29,Hail to the King,2013-07-15,Titre heavy metal classique aux riffs lourds et incisifs.
+27,9,1.49,Bat Country,2005-08-09,Chanson de hard rock/metal dynamique inspirée de la littérature américaine.
+28,10,1.29,The Less I Know The Better,2015-07-17,Titre indie pop/rock psychédélique caractérisé par sa ligne de basse reconnaissable.
+29,10,1.29,Feels Like We Only Go Backward,2012-10-01,Ballade pop psychédélique vintage aux mélodies envoûtantes.
+30,10,1.49,Borderline,2019-04-12,Morceau disco-pop psychédélique rythmé par des synthétiseurs groovy.
+31,11,1.29,Main Actor,2018-07-25,Chanson phare de pop-rock japonaise mettant en valeur la voix expressive de la chanteuse.
+32,11,1.29,Crying for Rain,2019-01-30,Générique d'anime incontournable porté par un chant passionné et dynamique.
+33,11,1.19,Hollowness,2018-04-01,Piste acoustique et rock pleine d'émotion et d'énergie.
+34,12,0.99,Slave to the Edge,2017-01-27,Morceau de melodic death metal combinant orchestration folk et riffs incisifs.
+35,12,1.49,The Sun The Moon The Stars,2017-03-31,"Symphonie metal épique de 19 minutes mêlant folk, death metal et orchestrations."
+36,12,1.29,Goodbye,2020-04-24,Titre mélodique et énergique tiré de l'album Redneck Vikings from Hell.
+37,13,1.49,One More Time,2000-11-13,Titre synthpop/house légendaire avec voix traitée au vocoder devenu un classique mondial.
+38,13,1.29,Around the World,1997-04-07,Morceau synth-funk/house célèbre pour sa ligne de basse répétitive et hypnotique.
+39,13,1.49,Harder Better Faster Stronger,2001-10-13,Tube electro-house basé sur un sample funk transformé par vocoder.
+40,14,1.29,Happy,2013-11-21,Single pop/R&B incontournable au succès mondial extrait de la bande originale de Moi Moche et Méchant 2.
+41,14,1.29,Frontin',2003-06-03,Premier single solo emblématique mêlant R&B suave et sonorités soul.
+42,14,1.39,Marilyn Monroe,2014-03-10,Morceau funk/pop entraînant célébrant la féminité.
+43,15,1.29,Bruises,2019-04-12,Morceau mêlant drum and bass mélodique et éléments pop interprété par l'artiste.
+44,15,1.19,Sweets (Meloda),2014-09-01,Titre electro/glitch-hop très mélodique et festif.
+45,15,1.29,Dreaming,2020-07-10,Chanson Drum and Bass accrocheuse chantée par Fox Stevenson lui-même.
+46,16,1.49,FullMoon,2000-09-04,Titre classique de power metal mélodique finlandais rythmé par un piano rapide.
+47,16,1.29,I Have a Right,2012-04-18,Single mid-tempo de metal mélodique portant un message fort.
+48,16,1.39,Tallulah,2001-05-18,Ballade power metal romantique et mélancolique devenue culte.
+49,17,1.99,You Will Never Work in Television Again,2022-01-05,Premier single de post-punk/rock alternatif brut et incisif du projet parallèle de Radiohead.
+50,17,1.49,The Smoke,2022-01-27,Titre axé sur une ligne de basse afrobeat hypnotique et des cuivres légers.
+51,17,1.29,Pana-vision,2022-04-03,Morceau captivant construit autour d'un piano mélancolique et de cordes dramatiques.
+52,18,1.29,Come Save Me,2013-10-18,Morceau indie-electronic envoûtant mêlant sons psychédéliques et rythmes dance.
+53,18,1.19,The Island,2013-06-10,Piste psychédélique et répétitive évoquant la scène baggy/Madchester.
+54,18,1.29,O B 1,2016-08-18,Morceau synth-pop énergique porté par des basses rondes et électroniques.
+55,19,1.49,DICE,2021-01-20,Titre de hard rock japonais très dynamique porté par une section rythmique technique.
+56,19,1.29,THRILL,2014-11-19,Single qui a fait connaître le groupe à l'international avec ses riffs de guitare acérés.
+57,19,1.39,DOMINATION,2018-02-14,Morceau hard rock très rapide avec solos de basse et de guitare remarquables.
+58,20,1.49,Stress,2007-06-11,Morceau electro-house intense et tendu basé sur des arrangements d'instruments à cordes agressifs.
+59,20,1.49,D.A.N.C.E.,2007-04-23,Tube electro-pop incontournable hommage à Michael Jackson avec chorale d'enfants.
+60,20,1.29,Genesis,2007-06-11,Introduction symphonique et synthétique monumentale devenue un emblème de la French Touch.

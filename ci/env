@@ -1,0 +1,2 @@
+database.default.hostname = db
+CI_ENVIRONMENT = development

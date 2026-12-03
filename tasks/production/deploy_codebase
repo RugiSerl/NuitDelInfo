@@ -1,0 +1,42 @@
+#!/bin/bash
+
+SSH_USER="e22506340"
+SSH_HOST="obiwan-2026.univ-brest.fr"
+SSH_PORT="22"
+
+VERSION='V2.1'
+REMOTE_DIR="public_html/$VERSION/ci"
+LOCAL_DIR="ci/"
+
+echo "🚀 Début du déploiement vers le serveur de production..."
+
+rsync -avz --delete --mkpath \
+    -e "ssh -p $SSH_PORT" \
+    --exclude='.env' \
+    --exclude='writable/' \
+    --exclude='.git/' \
+    --exclude='node_modules/' \
+    "$LOCAL_DIR" "$SSH_USER@$SSH_HOST:$REMOTE_DIR"
+
+echo "⚙️ Configuration automatique du dossier writable sur le serveur..."
+
+ssh -p $SSH_PORT "$SSH_USER@$SSH_HOST" << EOF
+    cd "$REMOTE_DIR" || exit 1
+    
+    mkdir -p writable/cache writable/logs writable/session writable/uploads
+    
+    chmod -R 777 writable
+    
+    if [ ! -f .env ]; then
+        cp env .env
+        echo "Fichier .env créé à partir du modèle."
+        echo "app.baseURL = 'https://obiwan.univ-brest.fr/~e22506340/'" >> .env
+        sed -i "s|database.default.hostname =.*|database.default.hostname = localhost|" .env
+    fi
+    cd ~/public_html
+    rm prod
+    ln -s $VERSION prod
+EOF
+
+
+echo "✅ Déploiement et configuration terminés avec succès !"
