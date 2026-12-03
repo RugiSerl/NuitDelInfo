@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-cd "$(dirname "$0")/.."
-mkdir -p .temp;
-cd jeu_donnes;
-python fill_tables.py run;
-python codegen.py run;
-cd ..;
-cat .temp/INSERT_INTO.sql | sed 's/INSERT INTO/INSERT IGNORE INTO/g' > .temp/BDD.sql
-cat ./sql_psm/*.sql >> .temp/BDD.sql
