@@ -205,10 +205,12 @@
     </div>
 
     <div id="victoire-panel">
-      <h2 style="color: var(--gold); margin-bottom: 8px;">🏆 Mission accomplie !</h2>
-      <p>Les deux verrous de sécurité sont levés. Le Musée Qriosity est sauvé !</p>
-      <a href="<?= base_url('/') ?>" class="btn-retour">← Retourner au Musée Qriosity</a>
-    </div>
+  <h2 style="color: var(--gold); margin-bottom: 8px;">🔓 Signal décodé !</h2>
+  <p>Deuxième verrou levé. Passez maintenant à l'enquête finale sur l'intrusion.</p>
+  <a href="#" onclick="window.location.href = window.location.href.split('?')[0].replace(/\/etape2\/?$/, '') + '/etape3'; return false;" class="btn-retour" style="background: var(--gold); color: #04030f;">
+    Passer à l'Énigme 3 (Finale) →
+  </a>
+</div>
   </main>
 
   <script type="importmap">

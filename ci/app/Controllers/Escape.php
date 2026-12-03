@@ -51,4 +51,51 @@ class Escape extends BaseController
             'message' => '❌ Signal incorrect. Réécoutez les bips courts (.) et longs (-).'
         ]);
     }
+
+
+    public function etape3()
+    {
+        return view('escape/etape3');
+    }
+
+    public function verifier3()
+    {
+        $ipAttaquant = '10.0.42.99';
+        $saisie = trim($this->request->getPost('mot') ?? '');
+
+        if ($saisie === $ipAttaquant) {
+            return $this->response->setJSON([
+                'succes'  => true,
+                'message' => '🏆 Intrusion neutralisée ! Les 3 verrous de sécurité sont restaurés.'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'succes'  => false,
+            'message' => '❌ Adresse IP incorrecte. Repérez la ligne avec le statut BYPASS_AUTH.'
+        ]);
+    }
+
+    public function etape4()
+    {
+        return view('escape/etape4');
+    }
+
+    public function verifier4()
+    {
+        $motSecret = 'AMAN';
+        $saisie = strtoupper(trim($this->request->getPost('mot') ?? ''));
+
+        if ($saisie === $motSecret) {
+            return $this->response->setJSON([
+                'succes'  => true,
+                'message' => '🏆 Sceau AMAN déverrouillé ! Toutes les archives du Musée Qriosity sont sauvées.'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'succes'  => false,
+            'message' => '❌ Signature incorrecte. Observez la longueur des arcs verts du logo (court = . et long = -).'
+        ]);
+    }
 }

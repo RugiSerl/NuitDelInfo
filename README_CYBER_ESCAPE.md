@@ -50,4 +50,18 @@ Inspiré par l'expertise d'**AMAN Technologies** en matière de cybersécurité,
 
 ---
 
+---
+
+### Énigme 3 — Digital Forensics : Analyse d'un journal d'accès serveur (`access.log`)
+* **Intitulé :** *L'Intrusion dans le Coffre*
+* **Principe et notion illustrée :** Cette épreuve introduit l'investigation numérique (*Digital Forensics* / analyse SOC). Le joueur inspecte un extrait de journal d'accès HTTP (`access.log`) du serveur du Musée Qriosity afin de distinguer le trafic légitime (`GET ... 200 OK`) et les tentatives rejetées (`401 UNAUTHORIZED`) de l'intrusion ayant compromis le coffre-fort (`POST /vault/override 200 BYPASS_AUTH`).
+* **Extrait du journal analysé :**
+  ```text
+  [2046-12-03 23:41:02] 192.168.1.14   GET  /expositions/2026    200 OK
+  [2046-12-03 23:41:18] 10.0.42.99     POST /admin/login        401 UNAUTHORIZED
+  [2046-12-03 23:41:44] 192.168.1.87   GET  /galerie/futur       200 OK
+  [2046-12-03 23:42:05] 172.16.88.204  POST /vault/override     200 BYPASS_AUTH
+  [2046-12-03 23:42:49] 192.168.1.22   GET  /archives/energie    200 OK
+  
+
 *(Note : Si vous avez conservé uniquement 2 énigmes dans votre parcours final, ce document est déjà conforme à l'exigence « deux ou trois énigmes ». Si vous ajoutez une 3e énigme, ajoutez simplement sa sous-section ici.)*
