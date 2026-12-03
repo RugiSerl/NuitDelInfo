@@ -16,8 +16,8 @@ services:
     container_name: codeigniter_db
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: e22506340_db2
-      MYSQL_USER: e22506340sql
+      MYSQL_DATABASE: team5_db1
+      MYSQL_USER: team5sql
       MYSQL_PASSWORD: 2BpBqbMc
     ports:
       - "3306:3306"

@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
+set -euo pipefail
 cd "$(dirname "$0")/../.."
 podman exec -i codeigniter_db mariadb -u team5sql -p2BpBqbMc team5_db1 < db/modelisation/CREATE_TABLE.sql

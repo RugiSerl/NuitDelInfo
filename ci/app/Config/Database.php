@@ -27,9 +27,9 @@ class Database extends Config
     public array $default = [
         'DSN'          => '',
         'hostname'     => 'localhost',
-        'username'     => 'e22506340sql',
+        'username'     => 'team5sql',
         'password'     => '2BpBqbMc',
-        'database'     => 'e22506340_db2',
+        'database'     => 'team5_db1',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,

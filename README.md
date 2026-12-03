@@ -4,44 +4,37 @@
 
 ### Guide de déploiement de la base de données
 
-Pour faciliter l'automatisation, le jeu de données est stocké sous forme de tableaux CSV sur le dépôt. Des scripts permettent ensuite de générer tous les code SQL pour créer et remplir les tables à partir de ces informations. Le déploiement se fait donc en **2 étapes** :
+Le schéma de la base est défini dans `db/modelisation/CREATE_TABLE.sql`. Il n'y a plus de jeu de données CSV, d'`INSERT INTO` ni de procédures stockées à charger : le déploiement consiste uniquement à créer ou mettre à jour les tables.
 
-1. Création du fichier `BDD.txt` dans db/.temp qui contient tout le code SQL à exécuter.
-2. Exécution du code SQL.
+Les scripts utilisent :
 
-Pour ces deux étapes, il existe à chaque fois deux possibilités :
+- base : `team5_db1`
+- utilisateur : `team5sql`
+- mot de passe : `2BpBqbMc`
 
-1. 1. Utiliser des `DROP`, puis des `INSERT`, le script pour ça est :
+#### Envoi sur la base de données du serveur distant
 
-      ```shell
-      ./db/tasks/drop_and_insert
-      ```
+```shell
+./tasks/production/deploy_db
+```
 
-   2. Utiliser des `INSERT OR IGNORE` pour éviter d'avoir à tout recommencer :
+#### Envoi sur la base de données du serveur local
 
-      ```shell
-      ./db/tasks/insert_or_ignore
-      ```
+```shell
+./tasks/local/deploy_db
+```
 
-2. 1. Envoi sur la base de donnée du serveur distant, on fait alors :
-
-      ```shell
-      ./tasks/production/deploy_db
-      ```
-
-   2. Envoie sur le serveur local :
-
-      ```shell
-      ./tasks/local/deploy_db
-      ```
+Le script peut être relancé : `CREATE_TABLE.sql` remplace les tables existantes. Les tables qui ne font plus partie du schéma ne sont pas supprimées automatiquement ; pour repartir d'une base propre, supprimez la base (ou le volume Docker) avant de relancer le déploiement.
 
 ### Déploiement du code sur le serveur distant
 
-Pour avoir le site disponible sur le serveur obiwan, on copie tout le code dans `ci/` et on le met dans `public_html/V1/ci` sur le serveur (il y a aussi quelques spécificités sur le `.env` et les dossiers `writable`). Pour ce faire on n'a qu'à exécuter le script de déploiement du code :
+Pour avoir le site disponible sur le serveur obiwan, on copie tout le code dans `ci/` et on le met dans `public_html/V1.0/ci` sur le serveur. Le script de déploiement s'occupe aussi de créer le dossier `writable`, le fichier `.env` et le lien `prod` :
 
 ```shell
 ./tasks/production/deploy_codebase
 ```
+
+Le `.env` distant est configuré en environnement `production` avec `app.baseURL` et `database.default.hostname = localhost`.
 
 ### Guide d'utilisation avec l'image docker pour faire tourner le serveur en local
 
@@ -71,17 +64,18 @@ De même, pour fermer l'image, vous pouvez exécuter :
 
 #### Mise en place de la base de données
 
-Si vous laissez les choses telles quelles, la base de donnée sera vide. Si vous voulez la remplir avec le jeu de donnée, il faut **d'abord lancer l'image** avec `tasks/local/run` et ensuite lancer le script `db/tasks/drop_and_insert`, puis `tasks/local/deploy_db` (voir [Guide de déploiement de la base de données](#guide-de-déploiement-de-la-base-de-données)) :
+La base locale est créée automatiquement par le conteneur MariaDB avec la base `team5_db1` et l'utilisateur `team5sql`. Pour créer ou mettre à jour les tables, lancez simplement :
 
 ```bash
 ./tasks/local/deploy_db
 ```
 
-#### Interagir avec la base de donnée en local
+> Si un ancien volume `db_data` existe déjà, MariaDB ne recrée pas automatiquement la nouvelle base. Vous pouvez soit recréer le volume avec `podman-compose down -v` (attention : cela supprime les données locales), soit créer manuellement la base `team5_db1` et l'utilisateur `team5sql`.
+
+#### Interagir avec la base de données en local
 
 Si vous voulez faire des requêtes particulières sur la base de données locale, vous pouvez faire `tasks/local/connect_db`, et cela va vous ouvrir un contexte mariadb avec la possibilité de faire des requêtes :
 
 ```shell
 ./tasks/local/connect_db
 ```
-

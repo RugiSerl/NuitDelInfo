@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
+set -euo pipefail
 cd "$(dirname "$0")/../.."
-ssh team5@nuit-info-int.univ-brest.fr "mariadb -h obiwan.univ-brest.fr team5_db1" < db/modelisation/CREATE_TABLE.sql;
+ssh team5@nuit-info-int.univ-brest.fr "mariadb -h obiwan.univ-brest.fr -u team5sql -p2BpBqbMc team5_db1" < db/modelisation/CREATE_TABLE.sql

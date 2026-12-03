@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
 SSH_USER="team5"
 SSH_HOST="nuit-info-int.univ-brest.fr"
@@ -20,23 +21,39 @@ rsync -avz --delete --mkpath \
 
 echo "⚙️ Configuration automatique du dossier writable sur le serveur..."
 
-ssh -p $SSH_PORT "$SSH_USER@$SSH_HOST" << EOF
-    cd "$REMOTE_DIR" || exit 1
-    
-    mkdir -p writable/cache writable/logs writable/session writable/uploads
-    
-    chmod -R 777 writable
-    
-    if [ ! -f .env ]; then
-        cp env .env
-        echo "Fichier .env créé à partir du modèle."
-        echo "app.baseURL = 'https://nuit-info.univ-brest.fr/~team5/'" >> .env
-        sed -i "s|database.default.hostname =.*|database.default.hostname = localhost|" .env
-    fi
-    cd ~/public_html
-    rm prod
-    ln -s $VERSION prod
-EOF
+ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" << EOF
+set -e
 
+cd "$REMOTE_DIR"
+mkdir -p writable/cache writable/logs writable/session writable/uploads
+chmod -R 777 writable
+
+if [ ! -f .env ]; then
+    cp env .env
+    echo "Fichier .env créé à partir du modèle."
+fi
+
+if grep -q '^CI_ENVIRONMENT' .env; then
+    sed -i "s|^CI_ENVIRONMENT.*|CI_ENVIRONMENT = production|" .env
+else
+    echo "CI_ENVIRONMENT = production" >> .env
+fi
+
+if grep -q '^database.default.hostname' .env; then
+    sed -i "s|^database.default.hostname.*|database.default.hostname = localhost|" .env
+else
+    echo "database.default.hostname = localhost" >> .env
+fi
+
+if grep -q '^app.baseURL' .env; then
+    sed -i "s|^app.baseURL.*|app.baseURL = 'https://nuit-info.univ-brest.fr/~team5/'|" .env
+else
+    echo "app.baseURL = 'https://nuit-info.univ-brest.fr/~team5/'" >> .env
+fi
+
+cd ~/public_html
+rm -f prod
+ln -s "$VERSION" prod
+EOF
 
 echo "✅ Déploiement et configuration terminés avec succès !"
