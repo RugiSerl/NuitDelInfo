@@ -6,7 +6,10 @@ class Escape extends BaseController
 {
     public function index()
     {
-        return view('escape/etape1');
+        return view('escape/etape1', [
+            'title'  => 'Énigme 1 : Archives Camouflées — Musée Qriosity',
+            'escape' => true,
+        ]);
     }
 
     // Accessible via : votre-site.fr/escape/verifier
@@ -31,7 +34,10 @@ class Escape extends BaseController
 
     public function etape2()
     {
-        return view('escape/etape2');
+        return view('escape/etape2', [
+            'title'  => 'Énigme 2 : Signal Temporel — Musée Qriosity',
+            'escape' => true,
+        ]);
     }
 
     public function verifier2()
@@ -55,7 +61,10 @@ class Escape extends BaseController
 
     public function etape3()
     {
-        return view('escape/etape3');
+        return view('escape/etape3', [
+            'title'  => 'Énigme 3 : Intrusion dans le Coffre — Musée Qriosity',
+            'escape' => true,
+        ]);
     }
 
     public function verifier3()

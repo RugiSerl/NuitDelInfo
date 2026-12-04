@@ -19,3 +19,6 @@ $routes->post('escape/verifier3', [Escape::class, 'verifier3']);
 
 $routes->get('escape/etape4', [Escape::class, 'etape4']);
 $routes->post('escape/verifier4', [Escape::class, 'verifier4']);
+
+$routes->get('escape/etape1', 'Escape::index');
+$routes->post('escape/etape1/verifier', 'Escape::verifier1');
