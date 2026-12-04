@@ -49,7 +49,7 @@ class Visiteur extends BaseController {
                 $model->insert_visiteur($email, $password);
 
                 // Redirection vers la page de connexion ou d'accueil avec un message
-                return redirect()->to('/visiteur/connexion')->with('success', 'Compte créé avec succès !');
+                return redirect()->to('/visiteur/connecter')->with('success', 'Compte créé avec succès !');
             } else {
                 $data['validation'] = $this->validator;
             }
