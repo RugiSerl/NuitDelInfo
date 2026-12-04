@@ -41,10 +41,5 @@ $routes->post('escape/verifier4', [Escape::class, 'verifier4']);
 $routes->get('escape/etape1', 'Escape::index');
 $routes->post('escape/etape1/verifier', 'Escape::verifier1');
 
-$routes->match(['GET', 'POST'], 'visiteur/creer', 'Visiteur::creer');
-$routes->match(['GET', 'POST'], 'visiteur/connecter', 'Visiteur::connecter');
-$routes->get('visiteur/deconnecter', 'Visiteur::deconnecter');
-
-
 $routes->get('musee/salle', [Musee::class, 'galerie3d']);
 
