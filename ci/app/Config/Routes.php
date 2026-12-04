@@ -60,3 +60,4 @@ $routes->get('gardien', 'Gardien::index');
 $routes->post('gardien/verifier', 'Gardien::verifier');
 
 $routes->get('visiteur/creer', [Visiteur::class, 'creer']);
+$routes->post('visiteur/creer', [Visiteur::class, 'creer']);
