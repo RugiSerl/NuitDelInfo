@@ -1,3 +1,4 @@
+<?= $this->include('templates/haut') ?>
 
 <style>/* 1. Correction de l'étoile (*) pour supprimer les marges blanches par défaut */
   * { 
