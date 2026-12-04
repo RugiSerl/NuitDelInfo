@@ -1,21 +1,28 @@
 
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+<style>/* 1. Correction de l'étoile (*) pour supprimer les marges blanches par défaut */
+  * { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+  }
 
-  .page-wrapper {
-    position: relative;
-    overflow: hidden;
-    min-height: calc(100vh - 64px);
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #04030f; /* Évite tout flash blanc au chargement */
+    overflow-x: hidden;
   }
 
   .accueil-stage {
     position: relative;
     width: 100%;
-    height: calc(100vh - 64px);
+    /* 2. Utilisez 100vh si vous n'avez pas de navbar de 64px, sinon gardez calc(100vh - 64px) */
+    height: 100vh; 
     overflow: hidden;
   }
 
   #door-canvas {
+    display: block; /* 3. Supprime l'espace fantôme sous le canvas */
     position: absolute;
     inset: 0;
     width: 100%;
@@ -60,6 +67,7 @@
     letter-spacing: 6px;
     text-transform: uppercase;
     text-shadow: 0 0 30px rgba(157, 78, 221, 0.9);
+    color: white;
   }
 
   .accueil-stage h1 .q-gold {
@@ -335,5 +343,3 @@
   }
   animate();
 </script>
-
-<?= $this->include('templates/bas') ?>
