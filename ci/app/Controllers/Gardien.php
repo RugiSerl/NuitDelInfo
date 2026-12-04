@@ -61,7 +61,7 @@ class Gardien extends BaseController
                 return redirect()->to(site_url('hall'));
             }
 
-            return redirect()->to(site_url('connexion'));
+            return redirect()->to(site_url('visiteur/connecter'));
         }
 
         $session->setFlashdata(

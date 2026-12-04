@@ -6,16 +6,26 @@ $erreur       = $erreur ?? '';
 $visiteur     = $visiteur ?? null;
 $salleEnCours = $salleEnCours ?? null;
 ?>
-<?= $this->include('templates/haut') ?>
 
 <style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #04030f;
+  }
+
   .gardien-page {
-    min-height: calc(100vh - 120px);
+    /* Utilisez 100vh si vous n'avez pas de navbar/footer, ou ajustez exactement à leur hauteur */
+    min-height: 100vh; 
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 36px 18px;
-    background: radial-gradient(circle at top, rgba(157, 78, 221, 0.16), rgba(4, 3, 15, 0.96) 70%);
+    /* Fond opaque (#04030f) sous le dégradé pour éviter que le blanc ne transparaîsse */
+    background: radial-gradient(circle at top, rgba(157, 78, 221, 0.16), rgba(4, 3, 15, 0.96) 70%), #04030f;
   }
 
   .gardien-box {
@@ -259,5 +269,3 @@ $salleEnCours = $salleEnCours ?? null;
     <?php endif; ?>
   </div>
 </div>
-
-<?= $this->include('templates/bas') ?>

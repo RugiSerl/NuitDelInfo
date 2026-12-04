@@ -57,4 +57,67 @@ class Visiteur extends BaseController {
 
         return view('affichage_inscription', $data);
     }
+
+    public function connecter() {
+        helper(['form']);
+        $data = [];
+
+        // Si le visiteur est déjà connecté, on le redirige directement vers le hall
+        if (session()->get('vis_id')) {
+            return redirect()->to('/hall');
+        }
+
+        if ($this->request->getMethod() === 'POST') {
+            $rules = [
+                'email' => [
+                    'rules'  => 'required|valid_email',
+                    'errors' => [
+                        'required'    => 'L\'adresse email est obligatoire.',
+                        'valid_email' => 'Veuillez saisir une adresse email valide.'
+                    ]
+                ],
+                'password' => [
+                    'rules'  => 'required',
+                    'errors' => [
+                        'required' => 'Le mot de passe est obligatoire.'
+                    ]
+                ]
+            ];
+
+            if ($this->validate($rules)) {
+                $model = new Db_model();
+
+                $email    = $this->request->getPost('email');
+                $password = $this->request->getPost('password');
+
+                // Vérification du couple email / mot de passe (haché en SHA2-512 dans Db_model)
+                $visiteur = $model->connect_visiteur($email, $password);
+
+                if ($visiteur) {
+                    // Connexion réussie : on enregistre les infos utiles en session
+                    session()->set([
+                        'vis_id'         => $visiteur->vis_id,
+                        'vis_mail'       => $visiteur->vis_mail,
+                        'vis_avancement' => $visiteur->vis_avancement,
+                        'est_connecte'   => true
+                    ]);
+
+                    return redirect()->to('/hall');
+                } else {
+                    // Identifiants incorrects
+                    $data['erreur'] = 'Adresse email ou mot de passe incorrect.';
+                }
+            } else {
+                $data['validation'] = $this->validator;
+            }
+        }
+
+        return view('affichage_connexion', $data);
+    }
+
+    // Bonus : méthode pour se déconnecter proprement
+    public function deconnecter() {
+        session()->destroy();
+        return redirect()->to('/');
+    }
 }
