@@ -1,5 +1,3 @@
-<?= $this->include('templates/haut') ?>
-
 <style>
   html, body {
     margin: 0;
@@ -203,5 +201,3 @@
     </div>
   </div>
 </div>
-
-<?= $this->include('templates/bas') ?>
