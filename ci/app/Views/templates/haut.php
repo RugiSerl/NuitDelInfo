@@ -158,5 +158,3 @@
       <a href="<?= base_url('index.php/escape') ?>" class="btn-escape-nav">🔐 Cyber Escape</a>
     </div>
   </header>
-
-  <div class="page-wrapper"></div>

@@ -58,3 +58,5 @@ $routes->post('escape/etape1/verifier', 'Escape::verifier1');
 
 $routes->get('gardien', 'Gardien::index');
 $routes->post('gardien/verifier', 'Gardien::verifier');
+
+$routes->get('visiteur/creer', [Visiteur::class, 'creer']);
