@@ -335,3 +335,5 @@
   }
   animate();
 </script>
+
+<?= $this->include('templates/bas') ?>
