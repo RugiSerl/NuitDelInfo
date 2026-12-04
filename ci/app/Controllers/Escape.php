@@ -9,6 +9,7 @@ class Escape extends BaseController
         return view('escape/etape1', [
             'title'  => 'Énigme 1 : Archives Camouflées — Musée Qriosity',
             'escape' => true,
+            'etapeActuelle' => 1,
         ]);
     }
 
@@ -37,6 +38,7 @@ class Escape extends BaseController
         return view('escape/etape2', [
             'title'  => 'Énigme 2 : Signal Temporel — Musée Qriosity',
             'escape' => true,
+            'etapeActuelle' => 2,
         ]);
     }
 
@@ -64,6 +66,7 @@ class Escape extends BaseController
         return view('escape/etape3', [
             'title'  => 'Énigme 3 : Intrusion dans le Coffre — Musée Qriosity',
             'escape' => true,
+            'etapeActuelle' => 3,
         ]);
     }
 
@@ -90,21 +93,4 @@ class Escape extends BaseController
         return view('escape/etape4');
     }
 
-    public function verifier4()
-    {
-        $motSecret = 'AMAN';
-        $saisie = strtoupper(trim($this->request->getPost('mot') ?? ''));
-
-        if ($saisie === $motSecret) {
-            return $this->response->setJSON([
-                'succes'  => true,
-                'message' => '🏆 Sceau AMAN déverrouillé ! Toutes les archives du Musée Qriosity sont sauvées.'
-            ]);
-        }
-
-        return $this->response->setJSON([
-            'succes'  => false,
-            'message' => '❌ Signature incorrecte. Observez la longueur des arcs verts du logo (court = . et long = -).'
-        ]);
-    }
 }

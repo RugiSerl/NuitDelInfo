@@ -1,5 +1,5 @@
 <?= $this->include('templates/haut') ?>
-
+<?= $this->include('templates/escape_stepper', ['etapeActuelle' => $etapeActuelle ?? 1]) ?>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 

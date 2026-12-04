@@ -1,4 +1,5 @@
 <?= $this->include('templates/haut') ?>
+<?= $this->include('templates/escape_stepper', ['etapeActuelle' => $etapeActuelle ?? 3]) ?>
   <style>
     :root {
       --bg-exact: #04030f;
