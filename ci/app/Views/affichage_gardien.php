@@ -243,7 +243,7 @@ $salleEnCours = $salleEnCours ?? null;
           id="gardien-reponse"
           name="reponse"
           class="gardien-input"
-          placeholder="Ex : 2046"
+          placeholder="Ex : 1996"
           autocomplete="off"
           required
         />
