@@ -1,4 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+
+# S'assure que la base et l'utilisateur existent même si un ancien volume db_data est présent
+podman exec -i codeigniter_db mariadb -u root -prootpassword <<'SQL'
+CREATE DATABASE IF NOT EXISTS `team5_db1` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE USER IF NOT EXISTS 'team5sql'@'%' IDENTIFIED BY '2BpBqbMc';
+CREATE USER IF NOT EXISTS 'team5sql'@'localhost' IDENTIFIED BY '2BpBqbMc';
+GRANT ALL PRIVILEGES ON `team5_db1`.* TO 'team5sql'@'%';
+GRANT ALL PRIVILEGES ON `team5_db1`.* TO 'team5sql'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+
 podman exec -i codeigniter_db mariadb -u team5sql -p2BpBqbMc team5_db1 < db/modelisation/CREATE_TABLE.sql
