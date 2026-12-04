@@ -303,16 +303,8 @@
     if (isOpening) return;
     isOpening = true;
 
-<<<<<<< HEAD
-      const tl = gsap.timeline({
-        onComplete: () => {
-          window.location.href = '<?= site_url('gardien') ?>';
-        }
-      });
-=======
     document.getElementById('top-banner').classList.add('hide');
     document.getElementById('bottom-action').classList.add('hide');
->>>>>>> ca9e21e (ajout gardien)
 
     const tl = gsap.timeline({
       onComplete: () => {
