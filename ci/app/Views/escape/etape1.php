@@ -171,7 +171,7 @@
     <div id="victoire-panel">
       <h2 style="color: var(--gold); margin-bottom: 8px;">🔓 Souvenir restauré !</h2>
       <p>La clé d'accès aux archives de 2046 a été validée.</p>
-      <a href="<?= base_url('index.php/escape/etape2') ?>" class="btn-retour" style="background: var(--gold); color: #04030f;">
+      <a href="<?= site_url('escape/etape2') ?>" class="btn-retour" style="background: var(--gold); color: #04030f;">
         Passer à l'Énigme 2 →
       </a>
     </div>
@@ -219,15 +219,18 @@
   document.getElementById('escape-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     const fb = document.getElementById('feedback');
-    const url = window.location.href.split('?')[0].replace(/\/+$/, '') + '/verifier';
 
     try {
-      const response = await fetch(url, {
+      const response = await fetch('<?= site_url('escape/verifier') ?>', {
         method: 'POST',
         body: new FormData(this)
       });
 
       const data = await response.json();
+      if (data.csrf_token && data.csrf_hash) {
+        const tokenInput = this.querySelector('input[name="' + data.csrf_token + '"]');
+        if (tokenInput) tokenInput.value = data.csrf_hash;
+      }
       fb.textContent = data.message;
 
       if (data.succes) {

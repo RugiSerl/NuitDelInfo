@@ -1,27 +1,5 @@
 <?= $this->include('templates/haut') ?>
   <style>
-    :root {
-      --bg-exact: #04030f;
-      --blue: #3a86ff;
-      --violet: #9d4edd;
-      --gold: #ffd60a;
-      --danger: #ff4d6d;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg-exact);
-      color: #f8f9fa;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
     #bg-3d {
       position: fixed;
       inset: 0;
@@ -98,10 +76,12 @@
       gap: 10px;
       justify-content: center;
       margin-top: 14px;
+      flex-wrap: wrap;
     }
 
     input[type="text"] {
       flex: 1;
+      min-width: 200px;
       padding: 14px;
       border-radius: 12px;
       border: 1px solid var(--violet);
@@ -166,13 +146,12 @@
       border-radius: 99px;
     }
   </style>
-</head>
-<body>
 
+<div class="escape-stage">
   <canvas id="bg-3d"></canvas>
 
   <main class="container">
-    <span class="badge">Étape 2 / 2 • Cryptography</span>
+    <span class="badge">Étape 2 / 4 • Cryptography</span>
     <h1>La Balise <span>Morse</span> de 2046</h1>
 
     <div class="riddle-box">
@@ -202,11 +181,12 @@
     <div id="victoire-panel">
   <h2 style="color: var(--gold); margin-bottom: 8px;">🔓 Signal décodé !</h2>
   <p>Deuxième verrou levé. Passez maintenant à l'enquête finale sur l'intrusion.</p>
-  <a href="#" onclick="window.location.href = window.location.href.split('?')[0].replace(/\/etape2\/?$/, '') + '/etape3'; return false;" class="btn-retour" style="background: var(--gold); color: #04030f;">
-    Passer à l'Énigme 3 (Finale) →
+  <a href="<?= site_url('escape/etape3') ?>" class="btn-retour" style="background: var(--gold); color: #04030f;">
+    Passer à l'Énigme 3 →
   </a>
 </div>
   </main>
+</div>
 
   <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -286,15 +266,18 @@
     document.getElementById('escape-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const fb = document.getElementById('feedback');
-      const url = window.location.href.split('?')[0].replace(/\/etape2\/?$/, '') + '/verifier2';
 
       try {
-        const response = await fetch(url, {
+        const response = await fetch('<?= site_url('escape/verifier2') ?>', {
           method: 'POST',
           body: new FormData(this)
         });
 
         const data = await response.json();
+        if (data.csrf_token && data.csrf_hash) {
+          const tokenInput = this.querySelector('input[name="' + data.csrf_token + '"]');
+          if (tokenInput) tokenInput.value = data.csrf_hash;
+        }
         fb.textContent = data.message;
 
         if (data.succes) {

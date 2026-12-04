@@ -18,6 +18,32 @@ class App extends BaseConfig
      */
     public string $baseURL = 'http://localhost:8080/';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (PHP_SAPI !== 'cli' && ! empty($_SERVER['HTTP_HOST'])) {
+            $host = $_SERVER['HTTP_HOST'];
+            $allowedHosts = [
+                'localhost:8080',
+                '127.0.0.1:8080',
+                'localhost',
+                '127.0.0.1',
+                'nuit-info.univ-brest.fr',
+                'nuit-info-int.univ-brest.fr',
+            ];
+
+            if (in_array($host, $allowedHosts, true)) {
+                $isHttps = parse_url($this->baseURL, PHP_URL_SCHEME) === 'https'
+                    || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                $scheme = $isHttps ? 'https' : 'http';
+                $path   = parse_url($this->baseURL, PHP_URL_PATH) ?: '/';
+                $this->baseURL = $scheme . '://' . $host . rtrim($path, '/') . '/';
+            }
+        }
+    }
+
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.

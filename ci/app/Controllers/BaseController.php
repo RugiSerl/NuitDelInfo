@@ -2,45 +2,60 @@
 
 namespace App\Controllers;
 
+use App\Models\Db_model;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * BaseController provides a convenient place for loading components
- * and performing functions that are needed by all your controllers.
- *
- * Extend this class in any new controllers:
- * ```
- *     class Home extends BaseController
- * ```
- *
- * For security, be sure to declare any new methods as protected or private.
+ * BaseController fournit les composants communs (helpers, session, modèle)
+ * à l'ensemble des contrôleurs du Musée Qriosity.
  */
 abstract class BaseController extends Controller
 {
     /**
-     * Be sure to declare properties for any property fetch you initialized.
-     * The creation of dynamic property is deprecated in PHP 8.2.
+     * @var list<string>
      */
+    protected $helpers = ['url', 'form'];
 
-    // protected $session;
+    protected $session;
 
-    /**
-     * @return void
-     */
+    protected Db_model $dbModel;
+
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
-        // Load here all helpers you want to be available in your controllers that extend BaseController.
-        // Caution: Do not put the this below the parent::initController() call below.
-        // $this->helpers = ['form', 'url'];
-
-        // Caution: Do not edit this line.
         parent::initController($request, $response, $logger);
 
-        // Preload any models, libraries, etc, here.
-        // $this->session = service('session');
+        $this->session = service('session');
+        $this->dbModel = new Db_model();
     }
 
+    /**
+     * Retourne l'identifiant du visiteur connecté, ou null sinon.
+     */
+    protected function currentVisiteurId(): ?int
+    {
+        $id = $this->session->get('vis_id');
+        return $id !== null ? (int) $id : null;
+    }
+
+    /**
+     * Récupère les données fraîches du visiteur connecté, ou null s'il n'existe plus.
+     */
+    protected function currentVisiteur(): ?object
+    {
+        $visId = $this->currentVisiteurId();
+        if ($visId === null) {
+            return null;
+        }
+
+        $visiteur = $this->dbModel->get_visiteur_by_id($visId);
+        if ($visiteur === null) {
+            $this->session->remove(['vis_id', 'vis_pseudo', 'vis_mail']);
+            return null;
+        }
+
+        return $visiteur;
+    }
 }

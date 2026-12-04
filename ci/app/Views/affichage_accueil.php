@@ -319,7 +319,7 @@
 
       const tl = gsap.timeline({
         onComplete: () => {
-          window.location.href = 'index.html';
+          window.location.href = '<?= site_url('gardien') ?>';
         }
       });
 

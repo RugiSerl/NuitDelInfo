@@ -1,158 +1,640 @@
 <?php
-// Raphaël GLET
-// Automne 2026
-// Nom du projet : Brest off
-
 
 namespace App\Models;
+
 use CodeIgniter\Model;
-class Db_model extends Model {
+
+/**
+ * Modèle centralisant toutes les requêtes SQL du Musée Qriosity.
+ */
+class Db_model extends Model
+{
     protected $db;
 
-    // Fonction d'initialisation du modèle.
-    public function __construct() {
-        $this->db = db_connect(); //charger la base de données
-        // ou
-        // $this->db = \Config\Database::connect();
-    }
-    // --------------------------------------------------------------------
-    // Fonctions des comptes
-
-    // Fonction qui récupère tous les comptes.
-    public function get_all_compte() {
-        $resultat = $this->db->query("SELECT * FROM t_compte_cpt;");
-        return $resultat->getResultArray();
+    public function __construct()
+    {
+        $this->db = db_connect();
     }
 
-    // Fonction qui récupère tous les comptes ainsi que leur profil associé.
-    public function get_all_compte_profils() {
-        $resultat = $this->db->query("SELECT * FROM t_compte_cpt NATURAL LEFT JOIN t_profil_pro ORDER BY pro_etat ASC;");
-        return $resultat->getResultArray();
+    // ------------------------------------------------------------------------
+    // Visiteurs et authentification
+    // ------------------------------------------------------------------------
+
+    /**
+     * Récupère un visiteur par son identifiant (sans son hash de mot de passe).
+     */
+    public function get_visiteur_by_id(int $visId): ?object
+    {
+        return $this->db->query(
+            'SELECT vis_id, vis_pseudo, vis_avancement, vis_nb_visites, vis_date, vis_mail
+             FROM t_visiteur_vis
+             WHERE vis_id = ?',
+            [$visId]
+        )->getRow();
     }
 
-    // Fonction pour activer un compte.
-    public function enable_compte($id) {
-        $this->db->query("UPDATE t_profil_pro SET pro_etat='A' WHERE cpt_id=?", [$id]);
+    /**
+     * Vérifie si un pseudo ou un email existe déjà.
+     *
+     * @return array{pseudo_exists: bool, mail_exists: bool}
+     */
+    public function exist_pseudo_or_mail(string $pseudo, string $mail): array
+    {
+        $rowPseudo = $this->db->query(
+            'SELECT COUNT(*) AS cnt FROM t_visiteur_vis WHERE vis_pseudo = ?',
+            [$pseudo]
+        )->getRow();
+
+        $rowMail = $this->db->query(
+            'SELECT COUNT(*) AS cnt FROM t_visiteur_vis WHERE vis_mail = ?',
+            [$mail]
+        )->getRow();
+
+        return [
+            'pseudo_exists' => ((int) ($rowPseudo->cnt ?? 0)) > 0,
+            'mail_exists'   => ((int) ($rowMail->cnt ?? 0)) > 0,
+        ];
     }
 
-    // Fonction pour désactiver un compte.
-    public function disable_compte($id) {
-        $this->db->query("UPDATE t_profil_pro SET pro_etat='D' WHERE cpt_id=?", [$id]);
-    }
-
-    // Fonction qui récupère le nombre de comptes.
-    public function get_nb_compte() {
-        $resultat = $this->db->query("SELECT COUNT(*) as nb_compte FROM t_compte_cpt");
-        return $resultat->getRow();
-    }
-
-    // Fonction qui ajoute un compte dans la base de données.
-    public function insert_compte($login, $mot_de_passe) {
-        return $this->db->query("INSERT INTO t_compte_cpt VALUES(Null,?,?)", [$login, $mot_de_passe]);
-    }
-
-    // Fontion qui vérifie si un compte existe.
-    public function exist_compte($login) {
-        return $this->db->query("SELECT COUNT(*) AS nb_comptes FROM t_compte_cpt WHERE cpt_mail=?", [$login])->getRow();
-    }
-
-    // Fonction qui vérifie qu'un couple identifiant/mot de passe existe et est activé pour se connecter.
-    public function connect_compte($username, $password) {
-        return $this->db->query("SELECT * FROM t_compte_cpt NATURAL JOIN t_profil_pro WHERE cpt_mail=? AND cpt_mdp=SHA2(?,512)", [$username, $password])->getRow();
-    }
-
-    // Fonction qui récupère le compte et le profil d'un utilisateur connaissant son ID.
-    public function get_compte_profil($user_id) {
-        return $this->db->query("SELECT * FROM t_compte_cpt NATURAL JOIN t_profil_pro WHERE cpt_id=?;", [$user_id])->getRow();
-    }
-
-    // --------------------------------------------------------------------
-    // Fonctions des actualités
-    
-    // Fonction qui récupère une actualités en fonction de son ID.
-    public function get_actualite($numero) {
-        return $this->db->query("SELECT * FROM t_actualite_act NATURAL JOIN t_compte_cpt WHERE act_id=? AND act_etat='A';", [$numero])->getRow();
-    }
-
-    // Fonction qui récupère toutes les actualités et leur auteur.
-    public function get_all_actualite($limit=8) {
-        $resultat = $this->db->query("SELECT * FROM t_actualite_act NATURAL JOIN t_compte_cpt WHERE act_etat='A' ORDER BY act_date DESC LIMIT ". $limit .";");
-        return $resultat->getResultArray();
-    }
-
-    // --------------------------------------------------------------------
-    // Fonctions du livre d'or
-    
-    // Récupère tous les commentaires du livre d'or ainsi que leur visiteur associé.
-    public function get_all_commentaires_visiteurs() {
-        $resultat = $this->db->query("SELECT * FROM t_commentaire_com NATURAL JOIN t_ticket_tic NATURAL JOIN t_visiteur_vis WHERE com_etat='A' ORDER BY com_date DESC");
-        return $resultat->getResultArray();
-    }
-
-    // Fonction qui permet de rajouter un commentaire dans le livre d'or et qui renvoie un code d'erreur si cela n'a pas fonctionné.
-    public function add_commentaire($data) {
-        $this->db->query("CALL ajout_commentaire(?, ?, ?, ?, ?, ?, ?, @code_erreur);",
-            [$data['mat'], $data['mdp'], $data['com'], $data['mail'], $data['prenom'], $data['nom'], $data['dep']]
+    /**
+     * Crée un nouveau compte visiteur avec mot de passe haché en SHA-512.
+     */
+    public function create_visiteur(string $pseudo, string $mail, string $password): int
+    {
+        $this->db->query(
+            'INSERT INTO t_visiteur_vis (vis_pseudo, vis_avancement, vis_nb_visites, vis_date, vis_mail, vis_mdp)
+             VALUES (?, 0, 0, NOW(), ?, SHA2(?, 512))',
+            [$pseudo, $mail, $password]
         );
-        $resultat = $this->db->query("SELECT @code_erreur AS code_erreur;");
-        return $resultat->getRow();
+
+        return (int) $this->db->insertID();
     }
 
-    // --------------------------------------------------------------------
-    // Fonctions des tickets
-
-    // Fonction qui récupère tous les tickets de la base de donnée, et les données du visiteur et le commentaire, s'il y en a.
-    public function get_all_tickets() {
-        return $this->db->query("SELECT * FROM t_ticket_tic NATURAL LEFT JOIN t_visiteur_vis NATURAL LEFT JOIN t_commentaire_com ORDER BY tic_date DESC")->getResultArray();
+    /**
+     * Authentifie un visiteur par mail et mot de passe en clair (comparé au SHA-512).
+     */
+    public function connect_visiteur(string $mail, string $password): ?object
+    {
+        return $this->db->query(
+            'SELECT vis_id, vis_pseudo, vis_avancement, vis_nb_visites, vis_date, vis_mail
+             FROM t_visiteur_vis
+             WHERE vis_mail = ? AND vis_mdp = SHA2(?, 512)',
+            [$mail, $password]
+        )->getRow();
     }
 
-    // Fonction qui permet de créer un ticket connaissant l'id du créateur, le matricule et le mot de passe du ticket désiré.
-    public function add_ticket($cpt_id, $matricule, $mdp) {
-        $this->db->query("INSERT INTO t_ticket_tic VALUES (NULL,?,NULL,CURTIME(),?,?)", [$cpt_id, $mdp, $matricule]);
+    /**
+     * Met à jour le niveau d'avancement du visiteur (0..9).
+     */
+    public function update_visiteur_avancement(int $visId, int $avancement): void
+    {
+        $this->db->query(
+            'UPDATE t_visiteur_vis SET vis_avancement = ? WHERE vis_id = ?',
+            [$avancement, $visId]
+        );
     }
 
-    // Fonction qui permet de supprimer un ticket, son commentaire, et les données du visiteurs s'il n'avait publié que sur ce ticket.
-    public function remove_ticket($tic_id) {
-        $this->db->query('CALL suppr_ticket(?, @nbt);', [$tic_id]);
-        $nbt = $this->db->query("SELECT @nbt AS nbt;")->getRow();
-        return $nbt;
+    // ------------------------------------------------------------------------
+    // Progression et scores
+    // ------------------------------------------------------------------------
+
+    /**
+     * Récupère la ligne de score en cours (non terminée) d'un visiteur.
+     */
+    public function get_active_score(int $visId): ?object
+    {
+        return $this->db->query(
+            'SELECT * FROM t_score_scr
+             WHERE vis_id = ? AND scr_termine = 0
+             ORDER BY scr_id DESC
+             LIMIT 1',
+            [$visId]
+        )->getRow();
     }
 
-    public function get_ticket_stats() {
-        return $this->db->query("SELECT * FROM tickets_stats")->getRow();
+    /**
+     * Récupère le meilleur score terminé d'un visiteur.
+     */
+    public function get_best_score_visiteur(int $visId): int
+    {
+        $row = $this->db->query(
+            'SELECT COALESCE(MAX(scr_points), 0) AS best
+             FROM t_score_scr
+             WHERE vis_id = ? AND scr_termine = 1',
+            [$visId]
+        )->getRow();
+
+        return (int) ($row->best ?? 0);
     }
 
-    // --------------------------------------------------------------------
-    // Fonctions des oeuvres
+    /**
+     * Démarre une nouvelle visite : clôt toute visite non terminée résiduelle,
+     * crée une nouvelle ligne de score, incrémente vis_nb_visites et place vis_avancement à 1.
+     */
+    public function start_new_visit(int $visId): int
+    {
+        $this->db->transStart();
 
-    // Récupère toutes les informations d'une oeuvre avec son ID.
-    public function get_oeuvre(string $code) {
-        $resultat = $this->db->query("SELECT *, liste_traductions(oxp_id) AS liste_traductions, liste_auteurs(oxp_id) AS liste_auteurs FROM t_oeuvreExpo_oxp WHERE oxp_code = ? ;", $code);
-        return $resultat->getRow();
+        $this->db->query(
+            'UPDATE t_score_scr SET scr_termine = 1 WHERE vis_id = ? AND scr_termine = 0',
+            [$visId]
+        );
+
+        $this->db->query(
+            'INSERT INTO t_score_scr (scr_points, scr_date, scr_termine, vis_id)
+             VALUES (0, NOW(), 0, ?)',
+            [$visId]
+        );
+        $scrId = (int) $this->db->insertID();
+
+        $this->db->query(
+            'UPDATE t_visiteur_vis
+             SET vis_avancement = 1, vis_nb_visites = vis_nb_visites + 1
+             WHERE vis_id = ?',
+            [$visId]
+        );
+
+        $this->db->transComplete();
+
+        return $scrId;
     }
 
-    public function get_auteurs(int $oeuvre_id) {
-        return $this->db->query("SELECT exp_prenom, exp_nom FROM t_exposant_exp NATURAL JOIN t_collaboration_clb WHERE oxp_id = ?", $oeuvre_id)->getResultArray();
+    /**
+     * Termine la visite en cours et enregistre le score final.
+     */
+    public function finish_visit(int $visId, int $scrId): void
+    {
+        $this->db->transStart();
+
+        $this->db->query(
+            'UPDATE t_score_scr SET scr_termine = 1, scr_date = NOW()
+             WHERE scr_id = ? AND vis_id = ?',
+            [$scrId, $visId]
+        );
+
+        $this->db->query(
+            'UPDATE t_visiteur_vis SET vis_avancement = 9 WHERE vis_id = ?',
+            [$visId]
+        );
+
+        $this->db->transComplete();
     }
 
-    // Récupère les informations de toutes les oeuvres de la base de données.
-    public function get_all_oeuvre() {
-        $resultat = $this->db->query("SELECT *, liste_auteurs(oxp_id) AS liste_auteurs, liste_langues(oxp_id) AS liste_langues FROM t_oeuvreExpo_oxp");
-        return $resultat->getResultArray();
+    // ------------------------------------------------------------------------
+    // Salles, éléments, questions et choix
+    // ------------------------------------------------------------------------
+
+    /**
+     * Liste les 8 salles par défaut dans l'ordre officiel.
+     */
+    public function get_default_salles(): array
+    {
+        return $this->db->query(
+            'SELECT sal_id, sal_nom, sal_theme, sal_description, sal_ordre
+             FROM t_salle_sal
+             WHERE vis_id IS NULL AND sal_publie = 1
+             ORDER BY sal_ordre ASC'
+        )->getResultArray();
     }
 
-    // Récupère les langues et les traductions associée d'une oeuvre à partir de son ID.
-    public function get_traductions(int $id) {
-        return $this->db->query("SELECT lan_nom, tra_contenu FROM t_traduction_tra NATURAL JOIN t_langue_lan WHERE oxp_id = ? ;", $id)->getResultArray();
+    /**
+     * Récupère une salle par défaut selon son numéro d'ordre (1..8).
+     */
+    public function get_salle_by_ordre(int $ordre): ?object
+    {
+        return $this->db->query(
+            'SELECT * FROM t_salle_sal
+             WHERE vis_id IS NULL AND sal_publie = 1 AND sal_ordre = ?
+             LIMIT 1',
+            [$ordre]
+        )->getRow();
     }
-    
-    // --------------------------------------------------------------------
-    // Fonctions de la présentation
-    
-    // Fonction qui récupère la ligne de présentation de l'organisation.
-    public function get_presentation() {
-        $resultat = $this->db->query("SELECT *, DATEDIFF(pre_vernissage,CURDATE()) AS jours_avant_vernissage FROM t_presentation_pre");
-        return $resultat->getRow();
+
+    /**
+     * Récupère une salle par son identifiant avec le pseudo éventuel du créateur.
+     */
+    public function get_salle(int $salId): ?object
+    {
+        return $this->db->query(
+            'SELECT s.*, v.vis_pseudo AS createur_pseudo
+             FROM t_salle_sal s
+             LEFT JOIN t_visiteur_vis v ON s.vis_id = v.vis_id
+             WHERE s.sal_id = ?',
+            [$salId]
+        )->getRow();
     }
-    
+
+    /**
+     * Récupère les éléments visuels d'une salle (sans exposer les points bonus cachés).
+     */
+    public function get_elements_salle(int $salId): array
+    {
+        return $this->db->query(
+            'SELECT ele_id, ele_image, ele_titre, ele_description, sal_id
+             FROM t_element_ele
+             WHERE sal_id = ?
+             ORDER BY ele_id ASC',
+            [$salId]
+        )->getResultArray();
+    }
+
+    /**
+     * Récupère un élément complet côté serveur pour vérification de bonus.
+     */
+    public function get_element_by_id(int $eleId): ?object
+    {
+        return $this->db->query(
+            'SELECT * FROM t_element_ele WHERE ele_id = ?',
+            [$eleId]
+        )->getRow();
+    }
+
+    /**
+     * Récupère les questions d'une salle avec leurs 4 choix et l'état de réponse
+     * pour la visite en cours (sans exposer la bonne réponse).
+     */
+    public function get_questions_salle_with_choices(int $salId, ?int $scrId = null): array
+    {
+        $questions = $this->db->query(
+            'SELECT qst_id, qst_texte, qst_points, sal_id
+             FROM t_question_qst
+             WHERE sal_id = ?
+             ORDER BY qst_id ASC',
+            [$salId]
+        )->getResultArray();
+
+        if ($questions === []) {
+            return [];
+        }
+
+        $answeredMap = [];
+        if ($scrId !== null) {
+            $answered = $this->db->query(
+                'SELECT r.qst_id, r.rep_choix, r.rep_points
+                 FROM t_reponse_rep r
+                 INNER JOIN t_question_qst q ON q.qst_id = r.qst_id
+                 WHERE r.scr_id = ? AND q.sal_id = ?',
+                [$scrId, $salId]
+            )->getResultArray();
+
+            foreach ($answered as $row) {
+                $answeredMap[(int) $row['qst_id']] = [
+                    'rep_choix'  => (int) $row['rep_choix'],
+                    'rep_points' => (int) $row['rep_points'],
+                ];
+            }
+        }
+
+        $choicesRows = $this->db->query(
+            'SELECT c.cho_id, c.cho_index, c.cho_texte, c.qst_id
+             FROM t_choix_cho c
+             INNER JOIN t_question_qst q ON q.qst_id = c.qst_id
+             WHERE q.sal_id = ?
+             ORDER BY c.qst_id ASC, c.cho_index ASC',
+            [$salId]
+        )->getResultArray();
+
+        $choicesByQuestion = [];
+        foreach ($choicesRows as $choice) {
+            $choicesByQuestion[(int) $choice['qst_id']][] = $choice;
+        }
+
+        foreach ($questions as &$q) {
+            $qid = (int) $q['qst_id'];
+            $q['choix'] = $choicesByQuestion[$qid] ?? [];
+            $q['reponse_visite'] = $answeredMap[$qid] ?? null;
+        }
+
+        return $questions;
+    }
+
+    /**
+     * Récupère une question complète côté serveur pour validation de réponse.
+     */
+    public function get_question(int $qstId): ?object
+    {
+        return $this->db->query(
+            'SELECT * FROM t_question_qst WHERE qst_id = ?',
+            [$qstId]
+        )->getRow();
+    }
+
+    /**
+     * Vérifie si le visiteur a déjà répondu à une question lors de cette visite.
+     */
+    public function has_answered_question(int $scrId, int $qstId): bool
+    {
+        $row = $this->db->query(
+            'SELECT 1 AS ok FROM t_reponse_rep WHERE scr_id = ? AND qst_id = ? LIMIT 1',
+            [$scrId, $qstId]
+        )->getRow();
+
+        return $row !== null;
+    }
+
+    /**
+     * Enregistre la réponse à une question QCM et crédite les points si exacte.
+     */
+    public function record_question_answer(int $scrId, int $qstId, int $choix, int $points): void
+    {
+        $this->db->transStart();
+
+        $this->db->query(
+            'INSERT INTO t_reponse_rep (scr_id, qst_id, rep_choix, rep_points, rep_date)
+             VALUES (?, ?, ?, ?, NOW())',
+            [$scrId, $qstId, $choix, $points]
+        );
+
+        if ($points > 0) {
+            $this->db->query(
+                'UPDATE t_score_scr SET scr_points = scr_points + ? WHERE scr_id = ?',
+                [$points, $scrId]
+            );
+        }
+
+        $this->db->transComplete();
+    }
+
+    /**
+     * Vérifie si un bonus a déjà été réclamé par le visiteur.
+     */
+    public function has_claimed_bonus(int $visId, int $eleId): bool
+    {
+        $row = $this->db->query(
+            'SELECT 1 AS ok FROM t_bonus_bon WHERE vis_id = ? AND ele_id = ? LIMIT 1',
+            [$visId, $eleId]
+        )->getRow();
+
+        return $row !== null;
+    }
+
+    /**
+     * Retourne la liste des ele_id dont le bonus a déjà été réclamé dans une salle par le visiteur.
+     *
+     * @return list<int>
+     */
+    public function get_claimed_bonuses_for_salle(int $visId, int $salId): array
+    {
+        $rows = $this->db->query(
+            'SELECT b.ele_id
+             FROM t_bonus_bon b
+             INNER JOIN t_element_ele e ON e.ele_id = b.ele_id
+             WHERE b.vis_id = ? AND e.sal_id = ?',
+            [$visId, $salId]
+        )->getResultArray();
+
+        return array_map(static fn (array $r): int => (int) $r['ele_id'], $rows);
+    }
+
+    /**
+     * Enregistre la réclamation d'un bonus caché et crédite la visite en cours.
+     */
+    public function claim_bonus(int $visId, int $eleId, int $scrId, int $points): void
+    {
+        $this->db->transStart();
+
+        $this->db->query(
+            'INSERT INTO t_bonus_bon (vis_id, ele_id, bon_date) VALUES (?, ?, NOW())',
+            [$visId, $eleId]
+        );
+
+        $this->db->query(
+            'UPDATE t_score_scr SET scr_points = scr_points + ? WHERE scr_id = ? AND vis_id = ?',
+            [$points, $scrId, $visId]
+        );
+
+        $this->db->transComplete();
+    }
+
+    // ------------------------------------------------------------------------
+    // Likes des salles
+    // ------------------------------------------------------------------------
+
+    /**
+     * Compte le nombre de likes d'une salle.
+     */
+    public function count_likes_salle(int $salId): int
+    {
+        $row = $this->db->query(
+            'SELECT COUNT(*) AS cnt FROM t_like_lik WHERE sal_id = ?',
+            [$salId]
+        )->getRow();
+
+        return (int) ($row->cnt ?? 0);
+    }
+
+    /**
+     * Indique si un visiteur a liké une salle.
+     */
+    public function has_liked_salle(int $visId, int $salId): bool
+    {
+        $row = $this->db->query(
+            'SELECT 1 AS ok FROM t_like_lik WHERE vis_id = ? AND sal_id = ? LIMIT 1',
+            [$visId, $salId]
+        )->getRow();
+
+        return $row !== null;
+    }
+
+    /**
+     * Bascule le like d'un visiteur sur une salle.
+     *
+     * @return array{liked: bool, count: int}
+     */
+    public function toggle_like_salle(int $visId, int $salId): array
+    {
+        if ($this->has_liked_salle($visId, $salId)) {
+            $this->db->query(
+                'DELETE FROM t_like_lik WHERE vis_id = ? AND sal_id = ?',
+                [$visId, $salId]
+            );
+            $liked = false;
+        } else {
+            $this->db->query(
+                'INSERT INTO t_like_lik (vis_id, sal_id) VALUES (?, ?)',
+                [$visId, $salId]
+            );
+            $liked = true;
+        }
+
+        return [
+            'liked' => $liked,
+            'count' => $this->count_likes_salle($salId),
+        ];
+    }
+
+    // ------------------------------------------------------------------------
+    // Classements et statistiques (Hall d'entrée)
+    // ------------------------------------------------------------------------
+
+    /**
+     * Classement des visiteurs par nombre de visites décroissant puis pseudo.
+     */
+    public function get_top_visites(int $limit = 10): array
+    {
+        return $this->db->query(
+            'SELECT vis_id, vis_pseudo, vis_nb_visites, vis_avancement
+             FROM t_visiteur_vis
+             ORDER BY vis_nb_visites DESC, vis_pseudo ASC
+             LIMIT ?',
+            [$limit]
+        )->getResultArray();
+    }
+
+    /**
+     * Classement des meilleurs scores terminés par visiteur,
+     * décroissant puis date la plus ancienne en cas d'égalité.
+     */
+    public function get_top_scores(int $limit = 10): array
+    {
+        return $this->db->query(
+            'SELECT v.vis_id, v.vis_pseudo, s.scr_points AS best_score, s.scr_date AS best_date
+             FROM t_visiteur_vis v
+             INNER JOIN (
+                 SELECT vis_id, MAX(scr_points) AS max_points
+                 FROM t_score_scr
+                 WHERE scr_termine = 1
+                 GROUP BY vis_id
+             ) m ON m.vis_id = v.vis_id
+             INNER JOIN (
+                 SELECT vis_id, scr_points, MIN(scr_date) AS scr_date
+                 FROM t_score_scr
+                 WHERE scr_termine = 1
+                 GROUP BY vis_id, scr_points
+             ) s ON s.vis_id = v.vis_id AND s.scr_points = m.max_points
+             ORDER BY best_score DESC, best_date ASC, v.vis_pseudo ASC
+             LIMIT ?',
+            [$limit]
+        )->getResultArray();
+    }
+
+    /**
+     * Statistiques globales affichées dans le hall.
+     *
+     * @return array<string, int>
+     */
+    public function get_statistiques_hall(): array
+    {
+        $visiteurs = $this->db->query('SELECT COUNT(*) AS c FROM t_visiteur_vis')->getRow();
+        $salles    = $this->db->query('SELECT COUNT(*) AS c FROM t_salle_sal WHERE sal_publie = 1')->getRow();
+        $questions = $this->db->query('SELECT COUNT(*) AS c FROM t_question_qst')->getRow();
+        $parties   = $this->db->query('SELECT COUNT(*) AS c FROM t_score_scr WHERE scr_termine = 1')->getRow();
+        $likes     = $this->db->query('SELECT COUNT(*) AS c FROM t_like_lik')->getRow();
+
+        return [
+            'nb_visiteurs'        => (int) ($visiteurs->c ?? 0),
+            'nb_salles_publiees'  => (int) ($salles->c ?? 0),
+            'nb_questions'        => (int) ($questions->c ?? 0),
+            'nb_parties_terminees'=> (int) ($parties->c ?? 0),
+            'nb_likes'            => (int) ($likes->c ?? 0),
+        ];
+    }
+
+    // ------------------------------------------------------------------------
+    // Salles créées par les visiteurs
+    // ------------------------------------------------------------------------
+
+    /**
+     * Liste toutes les salles publiées créées par les visiteurs.
+     */
+    public function get_visitor_salles(): array
+    {
+        return $this->db->query(
+            'SELECT s.sal_id, s.sal_nom, s.sal_theme, s.sal_description, s.vis_id,
+                    v.vis_pseudo AS createur_pseudo,
+                    (SELECT COUNT(*) FROM t_like_lik l WHERE l.sal_id = s.sal_id) AS nb_likes,
+                    (SELECT COUNT(*) FROM t_element_ele e WHERE e.sal_id = s.sal_id) AS nb_elements,
+                    (SELECT COUNT(*) FROM t_question_qst q WHERE q.sal_id = s.sal_id) AS nb_questions
+             FROM t_salle_sal s
+             INNER JOIN t_visiteur_vis v ON v.vis_id = s.vis_id
+             WHERE s.vis_id IS NOT NULL AND s.sal_publie = 1
+             ORDER BY nb_likes DESC, s.sal_id DESC'
+        )->getResultArray();
+    }
+
+    /**
+     * Liste les salles créées par un visiteur donné.
+     */
+    public function get_salles_by_visiteur(int $visId): array
+    {
+        return $this->db->query(
+            'SELECT s.sal_id, s.sal_nom, s.sal_theme, s.sal_description, s.sal_publie,
+                    (SELECT COUNT(*) FROM t_like_lik l WHERE l.sal_id = s.sal_id) AS nb_likes,
+                    (SELECT COUNT(*) FROM t_element_ele e WHERE e.sal_id = s.sal_id) AS nb_elements,
+                    (SELECT COUNT(*) FROM t_question_qst q WHERE q.sal_id = s.sal_id) AS nb_questions
+             FROM t_salle_sal s
+             WHERE s.vis_id = ?
+             ORDER BY s.sal_id DESC',
+            [$visId]
+        )->getResultArray();
+    }
+
+    /**
+     * Crée et publie immédiatement une salle de visiteur.
+     */
+    public function create_visitor_salle(int $visId, string $nom, string $theme, string $description): int
+    {
+        $this->db->query(
+            'INSERT INTO t_salle_sal (sal_nom, sal_theme, sal_description, sal_ordre, sal_publie, vis_id)
+             VALUES (?, ?, ?, NULL, 1, ?)',
+            [$nom, $theme, $description, $visId]
+        );
+
+        return (int) $this->db->insertID();
+    }
+
+    /**
+     * Ajoute un élément visuel à une salle de visiteur.
+     */
+    public function add_element_salle(int $salId, string $image, string $titre, string $description): int
+    {
+        $this->db->query(
+            'INSERT INTO t_element_ele (ele_image, ele_titre, ele_description, ele_points_bonus, sal_id)
+             VALUES (?, ?, ?, NULL, ?)',
+            [$image, $titre, $description, $salId]
+        );
+
+        return (int) $this->db->insertID();
+    }
+
+    /**
+     * Ajoute une question QCM et ses 4 choix à une salle de visiteur.
+     *
+     * @param array<int, string> $choixMap index 1..4 => texte
+     */
+    public function add_question_salle(int $salId, string $texte, int $reponseIndex, array $choixMap): int
+    {
+        $this->db->transStart();
+
+        $this->db->query(
+            'INSERT INTO t_question_qst (qst_texte, qst_reponse, qst_points, sal_id)
+             VALUES (?, ?, 0, ?)',
+            [$texte, $reponseIndex, $salId]
+        );
+        $qstId = (int) $this->db->insertID();
+
+        for ($i = 1; $i <= 4; $i++) {
+            $this->db->query(
+                'INSERT INTO t_choix_cho (cho_index, cho_texte, qst_id) VALUES (?, ?, ?)',
+                [$i, $choixMap[$i], $qstId]
+            );
+        }
+
+        $this->db->transComplete();
+
+        return $qstId;
+    }
+
+    /**
+     * Supprime une salle créée par le visiteur (les données filles sont supprimées en cascade).
+     */
+    public function delete_visitor_salle(int $salId, int $visId): bool
+    {
+        $this->db->query(
+            'DELETE FROM t_salle_sal WHERE sal_id = ? AND vis_id = ?',
+            [$salId, $visId]
+        );
+
+        return $this->db->affectedRows() > 0;
+    }
 }

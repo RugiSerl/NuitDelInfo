@@ -1,15 +1,15 @@
-</div> <!-- Fin de .page-wrapper ouverte dans haut.php -->
+  </div> <!-- Fin de .page-wrapper ouverte dans haut.php -->
 
   <style>
     .footer-qriosity {
       position: relative;
       z-index: 10;
       margin-top: auto;
-      padding: 24px 6%;
-      background: rgba(4, 3, 15, 0.92);
+      padding: 22px 6%;
+      background: rgba(4, 3, 15, 0.94);
       border-top: 1px solid rgba(157, 78, 221, 0.25);
       color: var(--text-muted, #b8b5d6);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .footer-inner {
@@ -27,7 +27,7 @@
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 18px;
       list-style: none;
     }
 
@@ -42,7 +42,7 @@
     }
 
     .footer-meta {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #8c88b0;
     }
   </style>
@@ -51,14 +51,19 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <strong>🏛️ Musée Qriosity</strong> <span>(2006 – 2046)</span>
-        <div class="footer-meta">Exposition numérique interactive • Équipe 404 brain not found</div>
+        <div class="footer-meta">Musée virtuel interactif • Équipe 404 brain not found</div>
       </div>
 
       <ul class="footer-links">
-        <li><a href="<?= base_url('/') ?>">Accueil</a></li>
-        <li><a href="<?= base_url('/') ?>#galerie">Salles d'exposition</a></li>
-        <li><a href="<?= base_url('/') ?>#chronologie">Frise 2006–2046</a></li>
-        <li><a href="<?= base_url('escape') ?>">🔐 Cyber Escape</a></li>
+        <li><a href="<?= site_url('/') ?>">Entrée 3D</a></li>
+        <li><a href="<?= site_url('gardien') ?>">Gardien</a></li>
+        <?php if (session()->has('vis_id')): ?>
+          <li><a href="<?= site_url('hall') ?>">Hall d'entrée</a></li>
+          <li><a href="<?= site_url('salles-visiteurs') ?>">Salles des visiteurs</a></li>
+        <?php else: ?>
+          <li><a href="<?= site_url('connexion') ?>">Connexion</a></li>
+        <?php endif; ?>
+        <li><a href="<?= site_url('escape') ?>">🔐 Cyber Escape</a></li>
       </ul>
     </div>
   </footer>
