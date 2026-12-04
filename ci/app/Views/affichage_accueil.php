@@ -1,4 +1,3 @@
-<?= $this->include('templates/haut') ?>
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -336,5 +335,3 @@
   }
   animate();
 </script>
-
-<?= $this->include('templates/bas') ?>
