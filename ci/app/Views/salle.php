@@ -283,7 +283,7 @@
           {
             titre: 'Hand Spinner',
             annee: '2017',
-            image: '',
+            image: '<?= base_url('image/hand-spinner.jpg') ?>',
             description: 'Objet rotatif à roulements devenu un phénomène planétaire dans les cours et bureaux.',
             contexte: 'Diffusé comme gadget anti-stress et objet de manipulation rapide.',
             anecdote: 'Clique sur le Hand Spinner 3D au centre de la salle pour lancer sa rotation.'
