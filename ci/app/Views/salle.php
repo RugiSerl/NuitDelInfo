@@ -291,7 +291,7 @@
           {
             titre: 'Le Dab',
             annee: '2015–2016',
-            image: '',
+            image: '<?= base_url('image/image2.png') ?>',
             description: 'Geste du bras replié vers le visage devenu une pose photo et une célébration.',
             contexte: 'Issu de la culture hip-hop et du sport avant de se répandre sur les réseaux.',
             anecdote: 'Un mouvement visuel net et facile à reprendre en photo.'

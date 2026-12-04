@@ -5,6 +5,7 @@ use App\Controllers\Home;
 use App\Controllers\Gardien;
 use App\Controllers\Visiteur;
 use CodeIgniter\Router\RouteCollection;
+use App\Controllers\Musee;
 
 /** @var RouteCollection $routes */
 
@@ -43,3 +44,7 @@ $routes->post('escape/etape1/verifier', 'Escape::verifier1');
 $routes->match(['GET', 'POST'], 'visiteur/creer', 'Visiteur::creer');
 $routes->match(['GET', 'POST'], 'visiteur/connecter', 'Visiteur::connecter');
 $routes->get('visiteur/deconnecter', 'Visiteur::deconnecter');
+
+
+$routes->get('musee/salle', [Musee::class, 'galerie3d']);
+
