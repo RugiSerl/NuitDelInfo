@@ -1,7 +1,7 @@
 # Cahier des charges — Musée Qriosity
 
 **Projet :** musée virtuel interactif — Nuit de l'info
-**Équipe :** 404 brain not found (leader : Raphaël Glet)
+**Équipe :** Ninjalgo (leader : Raphaël Glet)
 **Période couverte :** 2006 – 2046
 **Stack :** PHP / CodeIgniter 4, MariaDB, Docker / Podman
 

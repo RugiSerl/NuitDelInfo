@@ -1,7 +1,7 @@
 # Documentation — Cyber Escape Challenge : Protocole Qriosity
 **Défi :** Cyber Escape Challenge — AMAN Technologies (Hub SupNum)  
 **Application principale :** Musée Qriosity — Les Réussites de l'Humanité (2006 – 2046)  
-**Équipe :** 404 brain not found (Leader : Raphaël Glet)
+**Équipe :** Ninjalgo (Leader : Raphaël Glet)
 
 ---
 

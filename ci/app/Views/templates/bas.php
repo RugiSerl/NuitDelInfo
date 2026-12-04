@@ -51,7 +51,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <strong>🏛️ Musée Qriosity</strong> <span>(2006 – 2046)</span>
-        <div class="footer-meta">Exposition numérique interactive • Équipe 404 brain not found</div>
+        <div class="footer-meta">Exposition numérique interactive • Équipe Ninjalgo</div>
       </div>
 
       <ul class="footer-links">
