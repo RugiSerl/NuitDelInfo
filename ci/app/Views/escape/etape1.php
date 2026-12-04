@@ -1,16 +1,25 @@
 <?= $this->include('templates/haut') ?>
-<?= $this->include('templates/escape_stepper', ['etapeActuelle' => $etapeActuelle ?? 1]) ?>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .escape-stage {
+<style>
+  :root {
+    --bg-exact: #04030f;
+    --blue: #3a86ff;
+    --violet: #9d4edd;
+    --gold: #ffd60a;
+    --danger: #ff4d6d;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .escape-page-wrap {
+    width: 100%;
+    min-height: calc(100vh - 70px);
+    padding: 20px 16px 48px;
     position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 20px;
   }
 
   ::selection {
@@ -21,6 +30,8 @@
   #bg-3d {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
     pointer-events: none;
   }
@@ -28,13 +39,15 @@
   .container {
     position: relative;
     z-index: 10;
-    max-width: 700px;
+    max-width: 820px;
     width: 100%;
+    margin: 14px auto 0;
     background: rgba(12, 10, 36, 0.88);
     border: 1px solid var(--violet);
     border-radius: 20px;
     padding: 34px;
     text-align: center;
+    color: #f8f9fa;
   }
 
   .badge {
@@ -48,16 +61,22 @@
     margin-bottom: 16px;
   }
 
-  h1 { font-size: 2.1rem; margin-bottom: 16px; }
-  h1 span { color: var(--gold); }
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 14px;
+  }
+
+  h1 span {
+    color: var(--gold);
+  }
 
   .riddle-box {
     background: rgba(58, 134, 255, 0.08);
     border-left: 4px solid var(--gold);
-    padding: 18px;
+    padding: 16px;
     border-radius: 10px;
-    margin: 20px 0;
-    line-height: 1.65;
+    margin: 16px 0;
+    line-height: 1.6;
     color: #e2e0f5;
     font-style: italic;
   }
@@ -71,7 +90,9 @@
     font-size: 1.2rem;
     font-weight: 900;
     letter-spacing: 3px;
-    margin-top: 24px;
+    margin: 24px auto 0;
+    max-width: 820px;
+    text-align: center;
     user-select: text;
   }
 
@@ -79,13 +100,13 @@
     display: flex;
     gap: 10px;
     justify-content: center;
-    margin-top: 20px;
     flex-wrap: wrap;
+    margin-top: 14px;
   }
 
   input[type="text"] {
     flex: 1;
-    min-width: 200px;
+    min-width: 220px;
     padding: 14px;
     border-radius: 12px;
     border: 1px solid var(--violet);
@@ -115,11 +136,29 @@
     cursor: pointer;
   }
 
-  #feedback { margin-top: 16px; font-weight: 700; }
-  .ok { color: var(--gold); }
-  .err { color: var(--danger); }
+  #feedback {
+    margin-top: 16px;
+    font-weight: 700;
+  }
 
-  #indice-msg { display: none; margin-top: 12px; font-size: 0.92rem; color: #a2d2ff; }
+  .ok {
+    color: var(--gold);
+  }
+
+  .err {
+    color: var(--danger);
+  }
+
+  #indice-msg {
+    display: none;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.92rem;
+    color: #a2d2ff;
+    font-family: monospace;
+  }
 
   #victoire-panel {
     display: none;
@@ -142,11 +181,12 @@
   }
 </style>
 
-<div class="escape-stage">
+<div class="escape-page-wrap">
+  <?= $this->include('templates/escape_stepper', ['etapeActuelle' => $etapeActuelle ?? 1]) ?>
   <canvas id="bg-3d"></canvas>
 
   <main class="container">
-    <span class="badge">Cyber Escape • AMAN Technologies</span>
+    <span class="badge">Étape 1 / 4 • AMAN Technologies</span>
     <h1>L'Archive <span>Invisible</span> de 2046</h1>
 
     <div class="riddle-box">
@@ -205,6 +245,12 @@
   );
   scene.add(torus);
   window.ringMesh = torus;
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 
   function animate() {
     requestAnimationFrame(animate);
